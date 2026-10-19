@@ -749,7 +749,9 @@ export async function listEmployees(req: Request, res: Response, next: NextFunct
     // Accepts ?establishmentId=1,2,3 or repeated ?establishmentId=1&establishmentId=2
     const establishmentIds = (Array.isArray(establishmentId) ? establishmentId : [establishmentId])
       .flatMap((v) => String(v ?? '').split(','))
-      .map((v) => Number(v.trim()))
+      .map((v) => v.trim())
+      .filter((v) => v !== '')
+      .map(Number)
       .filter((n) => Number.isInteger(n));
 
     const employees = await prisma.aygFoodsEmployee.findMany({
