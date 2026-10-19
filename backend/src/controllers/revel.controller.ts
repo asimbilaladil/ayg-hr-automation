@@ -746,9 +746,15 @@ export async function listEmployees(req: Request, res: Response, next: NextFunct
       cooldownCutoff = new Date();
     }
 
+    // Accepts ?establishmentId=1,2,3 or repeated ?establishmentId=1&establishmentId=2
+    const establishmentIds = (Array.isArray(establishmentId) ? establishmentId : [establishmentId])
+      .flatMap((v) => String(v ?? '').split(','))
+      .map((v) => Number(v.trim()))
+      .filter((n) => Number.isInteger(n));
+
     const employees = await prisma.aygFoodsEmployee.findMany({
       where: {
-        ...(establishmentId ? { establishmentId: Number(establishmentId) } : {}),
+        ...(establishmentIds.length ? { establishmentId: { in: establishmentIds } } : {}),
         ...(isActive !== undefined ? { isActive: isActive === 'true' } : {}),
         ...(phone ? { phone: { contains: String(phone) } } : {}),
         ...(called !== undefined ? { called: called === 'true' } : {}),
